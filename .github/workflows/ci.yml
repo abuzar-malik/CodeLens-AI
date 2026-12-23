@@ -1,0 +1,49 @@
+name: CodeLens-AI CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  backend:
+    name: Backend (.NET 9 Build & xUnit Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore backend/CodeLensAI.sln
+
+      - name: Build solution
+        run: dotnet build backend/CodeLensAI.sln --no-restore --configuration Release
+
+      - name: Run unit & integration tests
+        run: dotnet test backend/CodeLensAI.sln --no-build --configuration Release --verbosity normal
+
+  frontend:
+    name: Frontend (React + Vite + TypeScript)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm install
+
+      - name: Typecheck & build
+        working-directory: frontend
+        run: npm run build

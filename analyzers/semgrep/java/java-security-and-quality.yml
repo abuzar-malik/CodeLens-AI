@@ -1,0 +1,87 @@
+rules:
+  - id: java-sql-injection-concat
+    patterns:
+      - pattern-either:
+          - pattern: $STMT.executeQuery($SQL + ...)
+          - pattern: $STMT.executeUpdate($SQL + ...)
+          - pattern: $STMT.execute($SQL + ...)
+          - pattern: $CONN.prepareStatement($SQL + ...)
+    message: Potential SQL injection via string concatenation. Use parameterized PreparedStatement placeholders (?) instead.
+    severity: ERROR
+    languages:
+      - java
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+
+  - id: java-command-injection
+    patterns:
+      - pattern-either:
+          - pattern: Runtime.getRuntime().exec($CMD)
+          - pattern: new ProcessBuilder($CMD, ...)
+    message: Executing OS commands with dynamic input can lead to command injection. Avoid shell execution or strictly validate against an allowlist.
+    severity: ERROR
+    languages:
+      - java
+    metadata:
+      category: security
+      cwe: "CWE-78: OS Command Injection"
+
+  - id: java-xxe-documentbuilder
+    patterns:
+      - pattern: DocumentBuilderFactory.newInstance()
+    message: DocumentBuilderFactory created without explicit XXE protection. Disable DOCTYPE declarations and external entities.
+    severity: WARNING
+    languages:
+      - java
+    metadata:
+      category: security
+      cwe: "CWE-611: Improper Restriction of XML External Entity Reference"
+
+  - id: java-insecure-random
+    pattern: new java.util.Random(...)
+    message: java.util.Random is not cryptographically secure. Use java.security.SecureRandom for tokens, passwords, or security-sensitive values.
+    severity: WARNING
+    languages:
+      - java
+    metadata:
+      category: security
+      cwe: "CWE-338: Use of Cryptographically Weak PRNG"
+
+  - id: java-empty-catch-block
+    pattern: |
+      try {
+        ...
+      } catch ($EX $E) {
+      }
+    message: Empty catch block silently swallows exceptions, hiding runtime failures and making debugging difficult.
+    severity: WARNING
+    languages:
+      - java
+    metadata:
+      category: maintainability
+
+  - id: java-string-equality-operator
+    patterns:
+      - pattern-either:
+          - pattern: (String $A) == (String $B)
+          - pattern: (String $A) != (String $B)
+    message: Comparing String references using '==' or '!=' instead of '.equals()' can produce incorrect results.
+    severity: WARNING
+    languages:
+      - java
+    metadata:
+      category: bug
+
+  - id: java-system-out-println
+    patterns:
+      - pattern-either:
+          - pattern: System.out.println(...)
+          - pattern: System.err.println(...)
+          - pattern: $E.printStackTrace()
+    message: Direct console output or printStackTrace() found. Use a structured logger (e.g., SLF4J) in production Java code.
+    severity: INFO
+    languages:
+      - java
+    metadata:
+      category: best-practice

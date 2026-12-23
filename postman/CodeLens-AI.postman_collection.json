@@ -1,0 +1,75 @@
+{
+  "info": {
+    "_postman_id": "a7a3e6b2-4520-4c88-8b2f-710c21b04e10",
+    "name": "CodeLens-AI API",
+    "description": "Postman collection for CodeLens-AI Phase 1 (Java static analysis + OpenAI structured code review).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "List Languages",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/languages"
+      }
+    },
+    {
+      "name": "Submit Java Review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "if (json && json.id) { pm.environment.set('lastReviewId', json.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"languageKey\": \"java\",\n  \"fileName\": \"UserRepository.java\",\n  \"sourceCode\": \"import java.sql.Connection;\\nimport java.sql.Statement;\\npublic class UserRepository {\\n  private static final String DB_PASSWORD = \\\"secret123\\\";\\n  public void find(Connection conn, String u) throws Exception {\\n    Statement st = conn.createStatement();\\n    st.executeQuery(\\\"SELECT * FROM users WHERE name = '\\\" + u + \\\"'\\\");\\n  }\\n}\"\n}"
+        },
+        "url": "{{baseUrl}}/reviews"
+      }
+    },
+    {
+      "name": "List Saved Reviews",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reviews?page=1&pageSize=20"
+      }
+    },
+    {
+      "name": "Get Review By ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/reviews/{{lastReviewId}}"
+      }
+    },
+    {
+      "name": "Delete Review By ID",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/reviews/{{lastReviewId}}"
+      }
+    }
+  ]
+}
