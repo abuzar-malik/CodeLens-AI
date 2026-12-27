@@ -33,3 +33,14 @@ analyzers/tmp/
 .idea/
 .DS_Store
 Thumbs.db
+
+# AI Agents, Rules, Skills & Hooks (local-only, excluded from GitHub)
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+.agents/
+.claude/
+.cursor/
+.github/copilot-instructions.md
+docs/ai-collaboration.md
